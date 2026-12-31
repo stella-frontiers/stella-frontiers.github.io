@@ -31,11 +31,11 @@
     cur=k; var f=F[k];
     document.getElementById('title').textContent=f[0];
     document.getElementById('desc').textContent=f[1];
-    var s=document.getElementById('sym'); if(f[2]){ s.src='img/sym/thumb/'+f[2]+'.png'; s.hidden=false; } else s.hidden=true;
+    var s=document.getElementById('sym'); if(f[2]){ s.src='img/sym/thumb/'+f[2]+'.webp'; s.hidden=false; } else s.hidden=true;
     [].forEach.call(chips.children,function(b){ b.classList.toggle('on',b.dataset.k===k); });
     var box=document.getElementById('people'); box.innerHTML='';
     (data[k]||[]).forEach(function(p){
-      var a=document.createElement('a'); a.className='person'; a.href='img/'+p.code+'/1.png?v=2';
+      var a=document.createElement('a'); a.className='person'; a.href='img/'+p.code+'/1.webp?v=2';
       var im=document.createElement('img'); im.src='thumbs/'+p.code+'.jpg?v=2'; im.alt=p.name;
       var b=document.createElement('b'); b.textContent=p.name;
       var t=document.createElement('p'); t.textContent=p.role;
@@ -44,7 +44,7 @@
     var nb=document.getElementById('npcs'); nb.innerHTML='';
     var base=keys.indexOf(k)*14, R=['병사','장교','함장','파일럿','정비사','민간인','상인'];
     for(var i=0;i<14;i++){ (function(n,label){
-      var a=document.createElement('a'); a.className='person'; a.href='img/npc/'+n+'.png';
+      var a=document.createElement('a'); a.className='person'; a.href='img/npc/'+n+'.webp';
       var im=document.createElement('img'); im.src='thumbs/npc/'+n+'.jpg'; im.alt=label; im.loading='lazy';
       var b=document.createElement('b'); b.textContent=label; b.style.paddingBottom='10px';
       a.appendChild(im); a.appendChild(b); nb.appendChild(a);

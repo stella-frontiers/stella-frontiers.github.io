@@ -202,7 +202,7 @@ SYSTEMS.forEach(s=>{
 const BG={"뉴 제네바":1,"루나 시티":3,"솔 게이트":4,"휴전선":5,"아레스 시티":6,"레드 포지":7,"유로파 발굴지":8,"목성 게이트":9,"헬릭스 링":10,"토성 게이트":11,"뉴 테라 · 포트 알바":12,"바스티온 스테이션":13,"트라이게이트":14,"데메테르":15,"하베스트 링":16,"불칸":17,"에리다니 야드":18,"아이언 게이트":19,"앤빌":20,"크루서블":21,"바너드 체크포인트":22,"울프스 덴":23,"하운드 독":24,"레드 게이트":25,"티어 시티":26,"볼트":27,"프루빙 그라운드":28,"세컨드 찬스":29,"하버 식스":30,"본야드":32,"프로스트":33,"스몰 호프":34,"미드나이트 마켓":35,"침묵의 고리":36,"라스트 라이트":37,"잔해 지대":38};
 const BGQ={'아카이브 구역':2,'라스트 에어록':31};
 const FSYM={union:2,fed:4,helix:6,free:8};
-function pic(n,alt){return '<a class="pimg" href="img/bg/'+n+'.png" target="_blank" rel="noopener"><img src="thumbs/bg/'+n+'.jpg" alt="'+esc(alt)+'" loading="lazy" width="720" height="405"></a>';}
+function pic(n,alt){return '<a class="pimg" href="img/bg/'+n+'.webp" target="_blank" rel="noopener"><img src="thumbs/bg/'+n+'.jpg" alt="'+esc(alt)+'" loading="lazy" width="720" height="405"></a>';}
 function neighbors(id){
   return LINKS.filter(l=>l[0]===id||l[1]===id).map(l=>({s:byId[l[0]===id?l[1]:l[0]],war:!!l[2]}));
 }
@@ -214,7 +214,7 @@ function renderSheet(){
   }
   const f=FAC[sel.f];
   const firstBg=(sel.z.find(z=>BG[z.n])||{}).n;
-  let h=(firstBg?pic(BG[firstBg],sel.name):'')+'<h2>'+esc(sel.name)+'</h2><div class="fac" style="color:'+f.c+'">'+(FSYM[sel.f]?'<img class="fsym" src="img/sym/thumb/'+FSYM[sel.f]+'.png" alt="">':'')+esc(f.n)+'</div><p class="desc">'+esc(sel.d)+'</p>';
+  let h=(firstBg?pic(BG[firstBg],sel.name):'')+'<h2>'+esc(sel.name)+'</h2><div class="fac" style="color:'+f.c+'">'+(FSYM[sel.f]?'<img class="fsym" src="img/sym/thumb/'+FSYM[sel.f]+'.webp" alt="">':'')+esc(f.n)+'</div><p class="desc">'+esc(sel.d)+'</p>';
   h+='<div class="gates">게이트: '+neighbors(sel.id).map(n=>'<button type="button" data-go="'+n.s.id+'" style="color:'+FAC[n.s.f].c+'">'+esc(n.s.name)+(n.war?' · 분쟁':'')+'</button>').join('')+'</div>';
   h+='<h3>안쪽 궤도 → 바깥쪽</h3>';
   sel.z.forEach((z,i)=>{

@@ -5,7 +5,7 @@
 <body><main class="wrap">
   <a class="mono tag" href="./">← STELLA FRONTIER</a>
   <h1 style="font-size:28px">이미지 현황</h1>
-  <p>폴더를 열면 올라온 이미지와 비어 있는 번호가 보입니다. 주소 형식: <span class="mono">/img/폴더/번호.png</span></p>
+  <p>폴더를 열면 올라온 이미지와 비어 있는 번호가 보입니다. 주소 형식: <span class="mono">/img/폴더/번호.webp</span></p>
   <div class="bar"><i id="bar"></i></div>
   <p id="sum" class="mono">불러오는 중</p>
   <div class="chips" id="chips"></div>
@@ -38,7 +38,7 @@
           t.appendChild(n); t.appendChild(c);
           var im=new Image(); im.alt=it.label;
           im.onload=function(){ t.classList.add('ok'); t.insertBefore(im,t.firstChild); ok++; got++; s.children[2].textContent=got+' / '+e.items.length+'장'; upd(); };
-          im.src='img/'+f+'/'+it.n+'.png';
+          im.src='img/'+f+'/'+it.n+'.webp';
           g.appendChild(t);
         });
         checked+=e.items.length; upd(); d.appendChild(g);
