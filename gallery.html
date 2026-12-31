@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>이미지 현황 · 스텔라 프런티어 2060</title>
+<link rel="stylesheet" href="style.css"></head>
+<body><main class="wrap">
+  <a class="mono tag" href="./">← STELLA FRONTIER</a>
+  <h1 style="font-size:28px">이미지 현황</h1>
+  <p>폴더를 열면 올라온 이미지와 비어 있는 번호가 보입니다. 주소 형식: <span class="mono">/img/폴더/번호.png</span></p>
+  <div class="bar"><i id="bar"></i></div>
+  <p id="sum" class="mono">불러오는 중</p>
+  <div class="chips" id="chips"></div>
+  <div id="list"></div>
+</main>
+<script>
+(async function(){
+  var data; try{ data=await (await fetch('codes.json')).json(); }catch(e){ document.getElementById('sum').textContent='codes.json을 불러오지 못했습니다.'; return; }
+  var kinds=['전체'], total=0, ok=0, checked=0, cur='전체';
+  Object.keys(data).forEach(function(f){ var k=data[f].kind; if(kinds.indexOf(k)<0) kinds.push(k); total+=data[f].items.length; });
+  var sum=document.getElementById('sum'), bar=document.getElementById('bar');
+  function upd(){ sum.textContent='확인한 폴더 기준 '+ok+' / '+checked+'장 · 전체 '+total+'장'; bar.style.width=(total?ok/total*100:0)+'%'; }
+  var list=document.getElementById('list'), chips=document.getElementById('chips');
+  function render(){
+    list.innerHTML='';
+    Object.keys(data).forEach(function(f){
+      var e=data[f]; if(cur!=='전체'&&e.kind!==cur) return;
+      var d=document.createElement('details'); d.className='folder';
+      var s=document.createElement('summary');
+      s.innerHTML='<span class="code mono"></span><span class="nm"></span><span class="cnt"></span>';
+      s.children[0].textContent=f; s.children[1].textContent=e.name+' · '+e.kind; s.children[2].textContent=e.items.length+'장';
+      d.appendChild(s);
+      d.addEventListener('toggle',function(){
+        if(!d.open||d.dataset.done) return; d.dataset.done=1;
+        var g=document.createElement('div'); g.className='thumbs'; var got=0;
+        e.items.forEach(function(it){
+          var t=document.createElement('div'); t.className='th';
+          var n=document.createElement('div'); n.className='n mono'; n.textContent=it.n;
+          var c=document.createElement('div'); c.className='cap'; c.textContent=it.label;
+          t.appendChild(n); t.appendChild(c);
+          var im=new Image(); im.loading='lazy'; im.alt=it.label;
+          im.onload=function(){ t.classList.add('ok'); t.insertBefore(im,t.firstChild); ok++; got++; s.children[2].textContent=got+' / '+e.items.length+'장'; upd(); };
+          im.src='img/'+f+'/'+it.n+'.png';
+          g.appendChild(t);
+        });
+        checked+=e.items.length; upd(); d.appendChild(g);
+      });
+      list.appendChild(d);
+    });
+  }
+  kinds.forEach(function(k){ var b=document.createElement('button'); b.className='chip'+(k===cur?' on':''); b.textContent=k;
+    b.onclick=function(){ cur=k; [].forEach.call(chips.children,function(x){x.classList.toggle('on',x===b)}); render(); }; chips.appendChild(b); });
+  upd(); render();
+})();
+</script>
+</body></html>
