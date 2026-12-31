@@ -1,6 +1,6 @@
 # 이미지 코드표
 
-폴더 106개, 이미지 2209장. 주소는 `https://stella-frontiers.github.io/img/폴더/번호.png` 입니다.
+폴더 106개, 이미지 2214장. 주소는 `https://stella-frontiers.github.io/img/폴더/번호.png` 입니다.
 
 | 폴더 | 분류 | 이름 | 장수 |
 |---|---|---|---|
@@ -108,5 +108,5 @@
 | [sy](img/sy/) | 암드 프레임 | 심포니 | 5 |
 | [sc](img/sc/) | 암드 프레임 | 사일런스 | 5 |
 | [npc](img/npc/) | 공용 NPC | 공용 NPC | 70 |
-| [cover](img/cover/) | 표지 | 표지 | 3 |
+| [cover](img/cover/) | 표지 | 표지 | 8 |
 | [sym](img/sym/) | 심볼 | 심볼 | 23 |
