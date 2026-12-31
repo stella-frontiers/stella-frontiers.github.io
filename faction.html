@@ -17,6 +17,8 @@
   <div class="fhead"><img id="sym" alt="" hidden><div><h1 id="title" style="font-size:28px;margin:0"></h1><p id="desc" style="margin:0"></p></div></div>
   <h2>인물</h2>
   <div class="people" id="people"></div>
+  <h2>이 세력에서 만나는 사람들</h2>
+  <div class="people" id="npcs"></div>
 </main>
 <script>
 (async function(){
@@ -39,6 +41,14 @@
       var t=document.createElement('p'); t.textContent=p.role;
       a.appendChild(im); a.appendChild(b); a.appendChild(t); box.appendChild(a);
     });
+    var nb=document.getElementById('npcs'); nb.innerHTML='';
+    var base=keys.indexOf(k)*14, R=['병사','장교','함장','파일럿','정비사','민간인','상인'];
+    for(var i=0;i<14;i++){ (function(n,label){
+      var a=document.createElement('a'); a.className='person'; a.href='img/npc/'+n+'.png';
+      var im=document.createElement('img'); im.src='thumbs/npc/'+n+'.jpg'; im.alt=label; im.loading='lazy';
+      var b=document.createElement('b'); b.textContent=label; b.style.paddingBottom='10px';
+      a.appendChild(im); a.appendChild(b); nb.appendChild(a);
+    })(base+i+1, R[Math.floor(i/2)]); }
     history.replaceState(null,'','?f='+k);
     document.title=f[0]+' · 스텔라 프런티어 2060';
   }
