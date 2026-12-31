@@ -36,7 +36,7 @@
           var n=document.createElement('div'); n.className='n mono'; n.textContent=it.n;
           var c=document.createElement('div'); c.className='cap'; c.textContent=it.label;
           t.appendChild(n); t.appendChild(c);
-          var im=new Image(); im.loading='lazy'; im.alt=it.label;
+          var im=new Image(); im.alt=it.label;
           im.onload=function(){ t.classList.add('ok'); t.insertBefore(im,t.firstChild); ok++; got++; s.children[2].textContent=got+' / '+e.items.length+'장'; upd(); };
           im.src='img/'+f+'/'+it.n+'.png';
           g.appendChild(t);
