@@ -110,3 +110,4 @@
 | [npc](img/npc/) | 공용 NPC | 공용 NPC | 70 |
 | [cover](img/cover/) | 표지 | 표지 | 8 |
 | [sym](img/sym/) | 심볼 | 심볼 | 23 |
+| [desc](img/desc/) | 작품 설명 | 작품 설명 에셋 | 9 |
