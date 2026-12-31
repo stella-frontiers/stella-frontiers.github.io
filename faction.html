@@ -35,8 +35,8 @@
     [].forEach.call(chips.children,function(b){ b.classList.toggle('on',b.dataset.k===k); });
     var box=document.getElementById('people'); box.innerHTML='';
     (data[k]||[]).forEach(function(p){
-      var a=document.createElement('a'); a.className='person'; a.href='img/'+p.code+'/1.png';
-      var im=document.createElement('img'); im.src='thumbs/'+p.code+'.jpg'; im.alt=p.name;
+      var a=document.createElement('a'); a.className='person'; a.href='img/'+p.code+'/1.png?v=2';
+      var im=document.createElement('img'); im.src='thumbs/'+p.code+'.jpg?v=2'; im.alt=p.name;
       var b=document.createElement('b'); b.textContent=p.name;
       var t=document.createElement('p'); t.textContent=p.role;
       a.appendChild(im); a.appendChild(b); a.appendChild(t); box.appendChild(a);
