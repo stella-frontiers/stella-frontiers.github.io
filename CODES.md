@@ -1,6 +1,6 @@
 # 이미지 코드표
 
-폴더 106개, 이미지 2214장. 주소는 `https://stella-frontiers.github.io/img/폴더/번호.png` 입니다.
+폴더 109개, 이미지 2244장. 주소는 `https://stella-frontiers.github.io/img/폴더/번호.png` 입니다.
 
 | 폴더 | 분류 | 이름 | 장수 |
 |---|---|---|---|
