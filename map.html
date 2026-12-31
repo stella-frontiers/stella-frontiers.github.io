@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>스텔라 프런티어 3D 성계 지도</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap">
+<style>
+:root{
+  /* 단일 테마(우주). 전체 화면 3D 캔버스 위에 머리글, 범례, 정보 시트를 얹는다 */
+  --bg:#070b1a; --panel:#0f1630; --line:#26305a; --text:#e8ecf7; --muted:#98a2c4;
+  --union:#6ea8ff; --fed:#ff7a5c; --helix:#f2c14e; --free:#4fd1b5; --wild:#9aa3b8; --sol:#c9a7ff; --danger:#ff5c7a;
+  --font-body:'IBM Plex Sans KR',system-ui,-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;
+  --font-display:'Chakra Petch',var(--font-body);
+  color-scheme:dark;
+}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--text);font-family:var(--font-body);font-size:15px;line-height:1.55;overflow:hidden}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--sol);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#app{position:relative;height:100%;display:flex;flex-direction:column}
+#stage{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
+#stage canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+#labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.lbl{position:absolute;left:0;top:0;transform:translate(-50%,10px);padding:2px 8px;border:1px solid transparent;border-radius:999px;background:rgba(7,11,26,.55);font-size:13px;font-weight:500;white-space:nowrap;pointer-events:auto;cursor:pointer;will-change:transform}
+.lbl.on{border-color:currentColor;background:rgba(15,22,48,.9)}
+.plbl{position:absolute;left:0;top:0;transform:translate(8px,-50%);font-size:11px;color:var(--muted);white-space:nowrap;will-change:transform}
+header{position:absolute;left:16px;top:14px;right:16px;pointer-events:none}
+header h1{margin:0;font-family:var(--font-display);font-size:18px;font-weight:600;letter-spacing:.02em}
+header p{margin:2px 0 0;font-size:12px;color:var(--muted)}
+#legend{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:8px;font-size:12px;color:var(--muted)}
+#legend span{display:inline-flex;align-items:center;gap:5px}
+#legend i{width:8px;height:8px;border-radius:50%;display:inline-block}
+#legend .dash{width:16px;height:0;border-top:2px dashed var(--danger);border-radius:0}
+#nogl{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:24px;text-align:center;color:var(--muted)}
+</style>
+<div id="app">
+  <div id="stage">
+    <div id="nogl">이 기기에서는 3D 화면을 그릴 수 없습니다. 아래 목록에서 성계를 골라 내용을 볼 수 있습니다.</div>
+    <div id="labels"></div>
+    <header>
+      <h1>STELLA FRONTIER 2060</h1>
+      <p>게이트 연결망 · 끌어서 돌리고, 별을 눌러 살펴보세요</p>
+      <div id="legend">
+        <span><i style="background:var(--union)"></i>유니온</span>
+        <span><i style="background:var(--fed)"></i>연방</span>
+        <span><i style="background:var(--helix)"></i>헬릭스</span>
+        <span><i style="background:var(--free)"></i>자유항</span>
+        <span><i style="background:var(--wild)"></i>미개척</span>
+        <span><i class="dash"></i>분쟁 항로</span>
+      </div>
+    </header>
+  </div>
+
+<style>
+#sheet{flex:0 0 auto;max-height:50%;display:flex;flex-direction:column;background:var(--panel);border-top:1px solid var(--line)}
+#chips{display:flex;gap:6px;padding:10px 16px;overflow-x:auto;flex:0 0 auto;border-bottom:1px solid var(--line)}
+#chips button{flex:0 0 auto;padding:5px 12px;border:1px solid var(--line);border-radius:999px;background:transparent;font-size:13px;cursor:pointer;white-space:nowrap}
+#chips button[aria-pressed="true"]{border-color:currentColor;background:rgba(255,255,255,.06)}
+#detail{overflow-y:auto;padding:12px 16px 20px;min-height:0}
+#detail h2{margin:0;font-size:18px;font-weight:600;text-wrap:balance}
+#detail .fac{font-size:12px;font-weight:500;margin:2px 0 6px}
+#detail .desc{margin:0 0 6px;color:var(--muted);font-size:14px;max-width:65ch}
+#detail .gates{margin:0 0 10px;font-size:13px}
+#detail .gates button{padding:2px 9px;margin:2px 4px 2px 0;border:1px solid var(--line);border-radius:999px;background:transparent;font-size:12px;cursor:pointer}
+#detail h3{margin:10px 0 4px;font-size:12px;font-weight:500;color:var(--muted)}
+.place{border:1px solid var(--line);border-radius:8px;margin:6px 0;background:rgba(255,255,255,.02)}
+.place>summary,.place>.solo{display:flex;gap:8px;align-items:baseline;padding:8px 12px;cursor:pointer;list-style:none}
+.place>.solo{cursor:default}
+.place>summary::-webkit-details-marker{display:none}
+.place .num{font-family:var(--font-display);font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;flex:0 0 auto}
+.place .nm{font-weight:500}
+.place .tg{font-size:12px;color:var(--muted);margin-left:auto;text-align:right}
+.place ul{margin:0;padding:0 12px 10px 34px}
+.place li{font-size:13px;margin:3px 0;color:var(--muted)}
+.place li b{color:var(--text);font-weight:500}
+@media (min-width:820px){
+  #app{flex-direction:row}
+  #sheet{max-height:none;width:380px;border-top:0;border-left:1px solid var(--line)}
+  #chips{flex-wrap:wrap;overflow-x:visible}
+}
+</style>
+  <div id="sheet">
+    <div id="chips" aria-label="성계 선택"></div>
+    <div id="detail" aria-live="polite"></div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const FAC={
+  union:{n:'테라 유니온',c:'#6ea8ff'},
+  fed:{n:'외행성 자유연방',c:'#ff7a5c'},
+  helix:{n:'헬릭스 컨글로머릿',c:'#f2c14e'},
+  free:{n:'변경 자유항 연맹',c:'#4fd1b5'},
+  wild:{n:'미개척',c:'#9aa3b8'},
+  sol:{n:'세 진영이 나눠 가진 성계',c:'#c9a7ff'}
+};
+
+// z: 안쪽 궤도 → 바깥쪽 순서. q: 구획 [이름, 설명]
+const SYSTEMS=[
+{id:'sol',name:'솔',f:'sol',p:[0,0,0],d:'인류의 고향이자 연결망의 중심. 지구권은 유니온, 화성·소행성대·목성권은 연방, 토성권은 헬릭스가 차지한다.',z:[
+ {n:'뉴 제네바',t:'지구 궤도 · 유니온 수도',q:[['캐피톨 링','의회와 정부 청사'],['애드미럴티','통합우주군 본부'],['아카이브 구역','테미스 데이터센터'],['가든 섹터','고위 관료와 부유층 거주구'],['센트럴 아케이드','상업 구역, 공개 테미스 단말'],['제네바 독','군용·민간 항만'],['언더덱','하층 정비 노동자 구역']]},
+ {n:'루나 시티',t:'달 · 유니온',q:[['크레이터 돔','서민층 거주 돔'],['헬륨 공장 지대','채굴과 정제'],['사관학교','장교와 파일럿 양성'],['트랜퀼리티 마켓','군용 잉여품이 도는 시장'],['루나 포트','지구권 최대 화물항']]},
+ {n:'솔 게이트',t:'유니온 관할 → 센타우리',q:[['관제탑','도약 순서를 정한다'],['세관 검문소','화물과 신분 검사'],['대기 정박지','순서를 기다리는 배들'],['환승 터미널','상점, 식당, 숙박'],['방어 포대','고정 포대와 초계함 부두'],['정비 독','도약 전후 점검']]},
+ {n:'휴전선',t:'지구권과 화성권 사이 비무장 공역'},
+ {n:'아레스 시티',t:'화성 · 연방 수도',q:[['레드 포럼','누구나 발언하는 연방 의회'],['캐니언 블록','협곡 벽의 거주구'],['더스트 바자','밀수품과 정품이 섞인 시장'],['프레임 공창','랜서 조립과 수리'],['올림푸스 기지','연방군 주둔지'],['올드 돔','독립운동이 시작된 최초 정착 돔']]},
+ {n:'레드 포지',t:'소행성대 · 연방 전방 기지',q:[['격납 동굴','프레임과 초계정'],['정비창','부품을 떼어 쓰는 곳'],['거주 갱도','좁은 침상이 줄지은 생활 구역'],['지휘소','휴전선 감시'],['스모크 앨리','매점과 술집 골목'],['의무동','뉴로링크 과부하 환자']]},
+ {n:'유로파 발굴지',t:'목성권 · 연방 봉쇄 구역'},
+ {n:'목성 게이트',t:'연방 관할 → 바너드',q:[['연방 검문소','민병이 지키는 관문'],['화물 환적장','광석과 보급품'],['선원 거리','숙소와 술집'],['자경 포대','개조 상선과 고정 포'],['뒷부두','장부에 없는 화물']]},
+ {n:'헬릭스 링',t:'토성 궤도 · 헬릭스 본사',q:[['서밋','이사회와 회장실'],['골드 티어','임원 거주구'],['그레이 티어','하급 사원 캡슐 거주구'],['플라자','스크립만 받는 직영 상점가'],['랩 스포크','연구동'],['시큐리티 허브','보안국과 감사실'],['링 포트','양 진영 선박이 함께 서는 항만']]},
+ {n:'토성 게이트',t:'헬릭스 관할 → 시리우스',q:[['통행료 징수소','시세에 따라 바뀌는 요금'],['프리미엄 통로','돈을 더 내면 바로 통과'],['일반 대기 구역','줄 서는 배들'],['자동 검사 터널','유물 반응이 나오면 억류'],['보안함대 초소','워든급 초계함 상주']]}
+]},
+{id:'centauri',name:'센타우리',f:'union',p:[-16,3,-14],d:'2048년 처음 연결된 성계. 유니온 영역의 교통 요충이다.',z:[
+ {n:'뉴 테라 · 포트 알바',t:'최초의 성계 밖 정착지',q:[['랜딩 사이트','최초 착륙지 기념 구역'],['파운더스 힐','초기 정착민 후손의 거주구'],['그린 벨트','새 이주민 주택 단지'],['거버너스 스퀘어','총독부와 관청'],['알바 워프','궤도 항구의 상업 부두'],['공업 지구','함대 부품 공장']]},
+ {n:'바스티온 스테이션',t:'제1함대 모항',q:[['함대 독','전함과 모함'],['워룸','함대 사령부'],['배럭 링','장병 거주구'],['PX 스트리트','군 매점과 술집'],['군 병원','파일럿 전문 병동'],['헌병대와 영창','탈영병이 갇히는 곳']]},
+ {n:'트라이게이트',t:'게이트 세 기의 환승 구역',q:[['트라이 타워','세 게이트 통합 관제'],['세관','유니온에서 가장 엄격'],['레이오버','환승객 상가'],['캡슐 구역','싼 숙박 시설'],['검역소','변경에서 온 배 전용'],['화물 야드','컨테이너 적치장']]},
+ {n:'프록시마',t:'동반성 · 감청 기지 소문'}
+]},
+{id:'tauceti',name:'타우 세티',f:'union',p:[-28,8,-30],d:'농업과 거주의 성계. 게이트가 하나뿐인 막다른 성계라 전쟁 피해가 거의 없었다.',z:[
+ {n:'데메테르',t:'농업 행성',q:[['돔 농장 지대','지평선까지 이어지는 돔'],['필드 타운','농민 마을'],['곡물항','저장고와 선적 부두'],['하베스트 마켓','수확철 시장'],['농업 시험장','품종 연구'],['행정동','식량 할당 관청']]},
+ {n:'하베스트 링',t:'거주 콜로니군',q:[['거주 링','가족 단위 주택'],['메인 스트리트','개인 가게가 많은 상점가'],['학교와 병원 구역','살기 좋다는 평의 이유'],['베테랑스 로','퇴역 군인 거주 구역'],['징병 사무소','입대 지원자의 줄'],['링 포트','작은 여객항']]},
+ {n:'더스트 벨트',t:'파편 원반 · 밀항자 은신처'}
+]},
+{id:'eridani',name:'에리다니',f:'union',p:[-6,-4,-32],d:'조선소와 군수 공장이 모인 유니온의 병기창이자 최전선.',z:[
+ {n:'불칸',t:'제련 행성',q:[['제련소 지대','밤에도 붉은 하늘'],['노천 광산','표면을 깎은 구덩이'],['슬래그 타운','노동자 숙소촌'],['선적장','금속을 궤도로 쏘아 올린다'],['관리동','군수 업체 사무소'],['술집 골목','교대 시간의 인파']]},
+ {n:'에리다니 야드',t:'전함 조선소',q:[['건조 독','타이탄급의 뼈대'],['설계국','신형 함선 도면'],['기술자 거주구','숙련공 주거'],['보안 구역','출입증 필수'],['부품 시장','규격품과 불량품'],['시험 계류장','시운전 대기']]},
+ {n:'군수 소행성대',t:'공장과 프레임 시험장'},
+ {n:'아이언 게이트',t:'분쟁 게이트 → 울프 359',q:[['요새 포대','게이트를 조준한 포대'],['함대 정박지','상시 대기 함대'],['지휘 벙커','발포 권한'],['병영','긴장 속의 장병들'],['보급 창고','탄약'],['폐쇄된 세관','전쟁 전의 흔적']]}
+]},
+{id:'barnard',name:'바너드',f:'fed',p:[18,2,-8],d:'광산 성계이자 연방 자원 수송의 관문.',z:[
+ {n:'앤빌',t:'광산 행성',q:[['딥 타운','광부들의 지하 도시'],['광구','수백 킬로미터의 갱도'],['오어 마켓','광석과 생필품 교환'],['노조 회관','연방 정치의 뿌리'],['처리장','광석 선별'],['지상 항구','얼어붙은 착륙장']]},
+ {n:'크루서블',t:'정제 스테이션',q:[['정제로 구역','스테이션의 절반'],['화물 집하장','솔로 가는 광석'],['거래소','광물 시세'],['선원 거리','숙소와 술집'],['정비창','낡은 화물선 수리'],['기숙사','교대 근무 정제공']]},
+ {n:'바너드 체크포인트',t:'게이트 세 기의 검문소',q:[['세관','로스 128발 선박 집중 검사'],['검문 정박지','검사 대기 줄'],['억류 창고','압수 화물'],['상인 대기 구역','허가를 기다리는 사람들'],['뒷거래 부두','웃돈이 통하는 곳'],['초소','민병 초계정']]}
+]},
+{id:'wolf',name:'울프 359',f:'fed',p:[26,-5,-26],d:'연방 함대의 조선소 겸 요새. 플레어가 잦은 적색왜성이라 모든 시설이 두껍게 차폐돼 있다.',z:[
+ {n:'울프스 덴',t:'연방 함대 사령부',q:[['사령부','함대 지휘소'],['함대 독','개조함과 노획함'],['차폐 거주구','장병과 가족'],['훈련장','매일 열리는 모의전'],['병원','군의관 한서윤의 근무지'],['추모벽','전사자의 이름']]},
+ {n:'하운드 독',t:'조선소',q:[['건조 독','울프하운드급 구축함'],['개수창','노획함 개조'],['해체장','부품 회수'],['기술자 숙소','광산 출신 기술자들'],['부품 시장','출처는 묻지 않는다']]},
+ {n:'레드 게이트',t:'분쟁 게이트 → 에리다니',q:[['기뢰 관제소','기뢰원을 여닫는다'],['포대','개조 매스 드라이버 포'],['정찰대 격납고','정찰 프레임'],['병영','교대 없이 버티는 민병'],['보급소','빈 상자가 더 많다']]}
+]},
+{id:'sirius',name:'시리우스',f:'helix',p:[-20,-3,14],d:'에테르 코어를 생산하는 헬릭스의 심장부. 밝은 주성과 백색왜성이 쌍을 이룬다.',z:[
+ {n:'포지 프라임',t:'무인 코어 공장 · 접근 금지'},
+ {n:'티어 시티',t:'사원 거주 콜로니',q:[['골드 층','관리자 거주구'],['실버 층','숙련공 거주구'],['그레이 층','일반 노동자 거주구'],['컴퍼니 스토어','스크립 전용 직영 상점가'],['인사국','승급과 강등'],['보안국','상시 감시'],['시티 포트','외부인은 항만까지만']]},
+ {n:'금지 시험장',t:'백색왜성 궤도 · 출입 금지'}
+]},
+{id:'procyon',name:'프로키온',f:'helix',p:[-30,5,30],d:'비공개 연구 성계. 게이트가 하나뿐이며 외부인은 들어갈 수 없다.',z:[
+ {n:'볼트',t:'유물 연구 스테이션',q:[['보안 관문','세 겹의 검문'],['보관고','선구자 유물'],['분석 랩','아이리스 탄의 연구실'],['격리 구역','유물에 반응한 사람의 관찰'],['연구원 거주구','외부 통신 차단']]},
+ {n:'프루빙 그라운드',t:'프레임 시험장',q:[['시험 관제소','기동과 생체 수치 기록'],['격납고','HX 시험기'],['파일럿 숙소','창문 없는 방'],['뉴로링크 센터','시술과 후유증 측정'],['실전 공역','표적과 가상 적기'],['데이터 보관소','본사 전송 전의 기록']]},
+ {n:'봉쇄선',t:'보안함대 상주'}
+]},
+{id:'ross',name:'로스 128',f:'free',p:[16,-2,16],d:'변경의 중심. 어느 나라의 법도 닿지 않는다.',z:[
+ {n:'세컨드 찬스',t:'난민과 개척민의 행성',q:[['뉴 홈','난민 정착촌'],['장터','물물교환'],['개간지','손으로 일군 밭'],['자경단 초소','주민 무장대'],['진료소','의료선이 들를 때만 가동'],['착륙장','포장 안 된 흙바닥']]},
+ {n:'하버 식스',t:'변경 최대의 자유항',q:[['도크 구역','제1~제9 도크. 제7 도크에 블랙 스패로'],['에어록 로','술집 거리. 라스트 에어록이 있다'],['콘트랙트 홀','용병 알선소'],['그랜드 바자','무기, 부품, 정보, 음식'],['카르멘 타워','항만장의 집무실과 금고'],['정비 골목','무면허 정비사와 예 박사 진료소'],['빌지','최하층. 빚쟁이와 도망자']]},
+ {n:'본야드',t:'폐선 계류장',q:[['폐선 미로','수백 척의 버려진 함선'],['해적 정박지','바르가스 해적단'],['해체 작업장','고물상들'],['장물 시장','하버 식스보다 싸다'],['레비아탄 정박지','바르가스의 기함']]}
+]},
+{id:'luyten',name:'루이텐',f:'free',p:[-2,4,30],d:'헬릭스 영역과 자유항 사이에 끼인 밀수로.',z:[
+ {n:'프로스트',t:'얼음 행성',q:[['개척촌','얼음 아래의 마을들'],['얼음 채굴장','물과 연료'],['온실','공동 식량 시설'],['교역소','지나가는 배와의 거래'],['대피소','해적을 피하는 갱도']]},
+ {n:'스몰 호프',t:'작은 자유항',q:[['부두','배 네 척이면 꽉 찬다'],['순례자 숙소','순례 선단 정박용'],['예배당','선구자를 기리는 방'],['잡화 시장','종류가 하나씩'],['수리점','떠돌이 기술자들']]},
+ {n:'미드나이트 마켓',t:'떠도는 환적지',q:[['부품 좌판','헬릭스에서 빼돌린 정품'],['세탁소','루멘을 암전으로'],['유물 경매장','절반은 가짜'],['알선 천막','이름 없는 일거리'],['쾌속선 부두','단속을 피해 흩어지는 배들']]}
+]},
+{id:'gliese',name:'글리제',f:'wild',p:[28,6,32],d:'정착지가 없고 탐사선과 유물 사냥꾼만 드나든다.',z:[
+ {n:'연료 채집소',t:'버려진 무인 시설'},
+ {n:'침묵의 고리',t:'선구자 구조물 잔해와 사냥꾼 캠프',q:[['천막 선단','배를 묶은 임시 거주지'],['감정소','진위 감별'],['물물교환장','산소와 연료가 귀하다'],['유적 진입로','고리 안쪽으로 가는 틈'],['묘지','돌아오지 못한 이름표들']]}
+]},
+{id:'void',name:'보이드 엔드',f:'wild',p:[12,-6,46],d:'지도의 끝. 빛이 거의 없는 갈색왜성 주위로 사일런트가 목격된다.',z:[
+ {n:'라스트 라이트',t:'인류 최원의 전초기지',q:[['관측 돔','어두운 바깥을 본다'],['거주 모듈','정원 십여 명'],['통신실','가끔 잡히는 규칙적 신호'],['격납고','탐사정 두 척'],['봉쇄 구획','용접으로 막힌 모듈']]},
+ {n:'잔해 지대',t:'실종 탐사선 · 사일런트 목격지'},
+ {n:'죽은 게이트',t:'소문만 있고 좌표는 없다'}
+]}
+];
+
+// [a, b, 분쟁 항로 여부]
+const LINKS=[['sol','centauri'],['centauri','tauceti'],['centauri','eridani'],['sol','barnard'],['barnard','wolf'],['eridani','wolf',1],['sol','sirius'],['sirius','procyon'],['barnard','ross'],['sirius','luyten'],['luyten','ross'],['ross','gliese'],['gliese','void'],['luyten','void']];
+
+const byId={}; SYSTEMS.forEach(s=>byId[s.id]=s);
+const $=id=>document.getElementById(id);
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let sel=null;
+
+// ---------- 정보 시트 ----------
+const chips=$('chips'), detail=$('detail');
+SYSTEMS.forEach(s=>{
+  const b=document.createElement('button');
+  b.type='button'; b.textContent=s.name; b.style.color=FAC[s.f].c; b.dataset.id=s.id; b.setAttribute('aria-pressed','false');
+  b.addEventListener('click',()=>select(sel&&sel.id===s.id?null:s.id));
+  chips.appendChild(b);
+});
+function neighbors(id){
+  return LINKS.filter(l=>l[0]===id||l[1]===id).map(l=>({s:byId[l[0]===id?l[1]:l[0]],war:!!l[2]}));
+}
+function renderSheet(){
+  chips.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(!!sel&&b.dataset.id===sel.id)));
+  if(!sel){
+    detail.innerHTML='<h2>열두 항성계</h2><p class="desc">성계 사이는 게이트로만 오갑니다. 선이 이어지지 않은 성계로 가려면 중간 성계를 거쳐야 합니다. 별이나 위의 이름을 누르면 그 성계의 장소와 구획이 나옵니다.</p>';
+    return;
+  }
+  const f=FAC[sel.f];
+  let h='<h2>'+esc(sel.name)+'</h2><div class="fac" style="color:'+f.c+'">'+esc(f.n)+'</div><p class="desc">'+esc(sel.d)+'</p>';
+  h+='<div class="gates">게이트: '+neighbors(sel.id).map(n=>'<button type="button" data-go="'+n.s.id+'" style="color:'+FAC[n.s.f].c+'">'+esc(n.s.name)+(n.war?' · 분쟁':'')+'</button>').join('')+'</div>';
+  h+='<h3>안쪽 궤도 → 바깥쪽</h3>';
+  sel.z.forEach((z,i)=>{
+    const head='<span class="num">'+String(i+1).padStart(2,'0')+'</span><span class="nm">'+esc(z.n)+'</span><span class="tg">'+esc(z.t)+'</span>';
+    if(z.q) h+='<details class="place"><summary>'+head+'</summary><ul>'+z.q.map(q=>'<li><b>'+esc(q[0])+'</b> · '+esc(q[1])+'</li>').join('')+'</ul></details>';
+    else h+='<div class="place"><div class="solo">'+head+'</div></div>';
+  });
+  detail.innerHTML=h; detail.scrollTop=0;
+}
+detail.addEventListener('click',e=>{const b=e.target.closest('[data-go]'); if(b) select(b.dataset.go);});
+
+// ---------- 3D ----------
+let three=null;
+function select(id){
+  sel=id?byId[id]:null;
+  renderSheet();
+  if(three) three.onSelect();
+}
+
+function init3D(){
+  const stage=$('stage'), labels=$('labels');
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+  renderer.setClearColor(0x070b1a,1);
+  stage.insertBefore(renderer.domElement,labels);
+  const canvas=renderer.domElement;
+  const scene=new THREE.Scene();
+  const camera=new THREE.PerspectiveCamera(50,1,0.1,2000);
+
+  // 배경 별
+  (function(){
+    const n=1400,pos=new Float32Array(n*3);
+    for(let i=0;i<n;i++){
+      const r=320+Math.random()*260,u=Math.random()*2-1,a=Math.random()*Math.PI*2,q=Math.sqrt(1-u*u);
+      pos[i*3]=r*q*Math.cos(a); pos[i*3+1]=r*u; pos[i*3+2]=r*q*Math.sin(a);
+    }
+    const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.BufferAttribute(pos,3));
+    scene.add(new THREE.Points(g,new THREE.PointsMaterial({color:0x8fa0d0,size:1.4,sizeAttenuation:false,transparent:true,opacity:.7})));
+  })();
+
+  // 빛무리 텍스처
+  const glow=(function(){
+    const c=document.createElement('canvas'); c.width=c.height=128;
+    const x=c.getContext('2d'),g=x.createRadialGradient(64,64,0,64,64,64);
+    g.addColorStop(0,'rgba(255,255,255,.9)'); g.addColorStop(.25,'rgba(255,255,255,.35)'); g.addColorStop(1,'rgba(255,255,255,0)');
+    x.fillStyle=g; x.fillRect(0,0,128,128);
+    return new THREE.CanvasTexture(c);
+  })();
+
+  const hits=[];
+  SYSTEMS.forEach(s=>{
+    const col=new THREE.Color(FAC[s.f].c), v=new THREE.Vector3(s.p[0],s.p[1],s.p[2]);
+    s.v=v;
+    const r=s.id==='sol'?1.9:1.3;
+    const core=new THREE.Mesh(new THREE.SphereGeometry(r,24,16),new THREE.MeshBasicMaterial({color:col}));
+    core.position.copy(v); scene.add(core);
+    const halo=new THREE.Sprite(new THREE.SpriteMaterial({map:glow,color:col,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));
+    halo.scale.set(r*6,r*6,1); halo.position.copy(v); scene.add(halo);
+    const hit=new THREE.Mesh(new THREE.SphereGeometry(3.2,8,6),new THREE.MeshBasicMaterial({visible:false}));
+    hit.position.copy(v); hit.userData.id=s.id; scene.add(hit); hits.push(hit);
+
+    // 성계 내부: 궤도 고리와 장소
+    const grp=new THREE.Group(); grp.position.copy(v); grp.rotation.x=0.45; grp.rotation.z=0.12; grp.visible=false;
+    const step=Math.min(1.25,8.5/s.z.length);
+    s.dots=[];
+    s.z.forEach((z,i)=>{
+      const rad=2.8+i*step, pts=[];
+      for(let k=0;k<=72;k++){const a=k/72*Math.PI*2; pts.push(new THREE.Vector3(Math.cos(a)*rad,0,Math.sin(a)*rad));}
+      grp.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:col,transparent:true,opacity:.3})));
+      const a=i*2.2+0.6;
+      const dot=new THREE.Mesh(new THREE.SphereGeometry(0.22,12,8),new THREE.MeshBasicMaterial({color:0xffffff}));
+      dot.position.set(Math.cos(a)*rad,0,Math.sin(a)*rad); grp.add(dot);
+      const el=document.createElement('div'); el.className='plbl'; el.textContent=z.n; el.style.display='none'; labels.appendChild(el);
+      s.dots.push({dot,el});
+    });
+    scene.add(grp); s.grp=grp;
+
+    const lb=document.createElement('button'); lb.type='button'; lb.className='lbl'; lb.textContent=s.name; lb.style.color=FAC[s.f].c;
+    lb.addEventListener('click',()=>select(sel&&sel.id===s.id?null:s.id));
+    labels.appendChild(lb); s.lbl=lb;
+  });
+
+  LINKS.forEach(l=>{
+    const g=new THREE.BufferGeometry().setFromPoints([byId[l[0]].v,byId[l[1]].v]);
+    let line;
+    if(l[2]){ line=new THREE.Line(g,new THREE.LineDashedMaterial({color:0xff5c7a,dashSize:1.4,gapSize:1})); line.computeLineDistances(); }
+    else line=new THREE.Line(g,new THREE.LineBasicMaterial({color:0x5b6aa8,transparent:true,opacity:.75}));
+    scene.add(line);
+  });
+
+  // 카메라 궤도 조작
+  const HOME=new THREE.Vector3(0,0,7), HOME_R=100;
+  const cam={theta:0.5,phi:1.05,radius:HOME_R,target:HOME.clone(),toTarget:HOME.clone(),toRadius:HOME_R};
+  let touched=false;
+  function place(){
+    const sp=Math.sin(cam.phi);
+    camera.position.set(cam.target.x+cam.radius*sp*Math.sin(cam.theta),cam.target.y+cam.radius*Math.cos(cam.phi),cam.target.z+cam.radius*sp*Math.cos(cam.theta));
+    camera.lookAt(cam.target);
+  }
+  const ptrs=new Map(); let moved=0,pinch=0;
+  canvas.addEventListener('pointerdown',e=>{canvas.setPointerCapture(e.pointerId); ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY}); if(ptrs.size===1) moved=0; touched=true; canvas.style.cursor='grabbing';});
+  canvas.addEventListener('pointermove',e=>{
+    const p=ptrs.get(e.pointerId); if(!p) return;
+    const dx=e.clientX-p.x, dy=e.clientY-p.y; p.x=e.clientX; p.y=e.clientY;
+    if(ptrs.size===1){
+      moved+=Math.abs(dx)+Math.abs(dy);
+      cam.theta-=dx*0.006; cam.phi=Math.max(0.15,Math.min(Math.PI-0.15,cam.phi-dy*0.006));
+    }else if(ptrs.size===2){
+      const a=[...ptrs.values()], d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);
+      if(pinch) cam.toRadius=Math.max(8,Math.min(180,cam.toRadius*pinch/d));
+      pinch=d; moved=99;
+    }
+  });
+  function up(e){
+    const was=ptrs.size; ptrs.delete(e.pointerId); if(ptrs.size<2) pinch=0; canvas.style.cursor='grab';
+    if(was===1&&moved<8){
+      const r=canvas.getBoundingClientRect();
+      const m=new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1);
+      const ray=new THREE.Raycaster(); ray.setFromCamera(m,camera);
+      const h=ray.intersectObjects(hits)[0];
+      if(h) select(sel&&sel.id===h.object.userData.id?null:h.object.userData.id);
+    }
+  }
+  canvas.addEventListener('pointerup',up); canvas.addEventListener('pointercancel',e=>{ptrs.delete(e.pointerId); pinch=0;});
+  canvas.addEventListener('wheel',e=>{e.preventDefault(); touched=true; cam.toRadius=Math.max(8,Math.min(180,cam.toRadius*(1+e.deltaY*0.0012)));},{passive:false});
+
+  function onSelect(){
+    SYSTEMS.forEach(s=>{
+      const on=sel===s; s.grp.visible=on; s.lbl.classList.toggle('on',on);
+      s.dots.forEach(d=>d.el.style.display=on?'':'none');
+    });
+    if(sel){cam.toTarget.copy(sel.v); cam.toRadius=20;}
+    else{cam.toTarget.copy(HOME); cam.toRadius=HOME_R;}
+  }
+
+  let W=1,H=1;
+  function resize(){
+    W=stage.clientWidth||1; H=stage.clientHeight||1;
+    renderer.setSize(W,H,false); camera.aspect=W/H; camera.updateProjectionMatrix();
+  }
+  new ResizeObserver(resize).observe(stage); resize();
+
+  const tmp=new THREE.Vector3();
+  function project(v,el,dx){
+    tmp.copy(v).project(camera);
+    if(tmp.z>1||tmp.z<-1){el.style.visibility='hidden'; return;}
+    el.style.visibility='';
+    el.style.left=((tmp.x*.5+.5)*W)+'px'; el.style.top=((-tmp.y*.5+.5)*H)+'px';
+  }
+  let last=performance.now();
+  function frame(now){
+    const dt=Math.min(50,now-last); last=now;
+    if(!touched&&!reduced&&!sel) cam.theta+=dt*0.00006;
+    const k=reduced?1:Math.min(1,dt*0.006);
+    cam.target.lerp(cam.toTarget,k); cam.radius+=(cam.toRadius-cam.radius)*k;
+    place();
+    renderer.render(scene,camera);
+    SYSTEMS.forEach(s=>{
+      project(s.v,s.lbl);
+      if(sel===s) s.dots.forEach(d=>{d.dot.getWorldPosition(tmp); const w=tmp.clone(); project(w,d.el);});
+    });
+    requestAnimationFrame(frame);
+  }
+  place(); requestAnimationFrame(frame);
+  return {onSelect};
+}
+
+renderSheet();
+try{
+  if(!window.THREE) throw new Error('three');
+  three=init3D();
+}catch(err){
+  $('nogl').style.display='flex';
+}
+</script>
+</body>
+</html>

@@ -3,6 +3,7 @@
 에덴챗 작품 「스텔라 프런티어 2060」의 소개 페이지와 이미지 저장소입니다.
 
 - 사이트: https://stella-frontiers.github.io/
+- 3D 성계 지도: https://stella-frontiers.github.io/map.html
 - 이미지 현황: https://stella-frontiers.github.io/gallery.html
 - 이미지 주소: `https://stella-frontiers.github.io/img/폴더 코드/번호.png` (예: `/img/s/2.png`)
 
