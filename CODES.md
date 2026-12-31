@@ -111,3 +111,4 @@
 | [cover](img/cover/) | 표지 | 표지 | 8 |
 | [sym](img/sym/) | 심볼 | 심볼 | 23 |
 | [desc](img/desc/) | 작품 설명 | 작품 설명 에셋 | 9 |
+| [cr](img/cr/) | 캐릭터 | 크로니클 | 7 |
