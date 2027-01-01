@@ -1,59 +1,75 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>세력과 인물 · 스텔라 프런티어 2060</title>
-<link rel="stylesheet" href="style.css">
-<style>
-.people{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
-.person{display:block;background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden;color:var(--ink)}
-.person img{display:block;width:100%;height:auto;background:#0a1020}
-.person b{display:block;padding:10px 12px 0;font-size:14px}
-.person p{padding:2px 12px 12px;font-size:12px;margin:0}
-.fhead{display:flex;gap:12px;align-items:center;margin:8px 0 4px}
-.fhead img{width:56px;height:56px;border-radius:50%}
-</style></head>
-<body><main class="wrap">
-  <a class="mono tag" href="./">← STELLA FRONTIER</a>
-  <div class="chips" id="chips" style="margin-top:16px"></div>
-  <div class="fhead"><img id="sym" alt="" hidden><div><h1 id="title" style="font-size:28px;margin:0"></h1><p id="desc" style="margin:0"></p></div></div>
-  <h2>인물</h2>
-  <div class="people" id="people"></div>
-  <h2>이 세력에서 만나는 사람들</h2>
-  <div class="people" id="npcs"></div>
+<meta name="description" content="네 세력과 무소속의 인물 41명. 표정을 바꿔 가며 살펴볼 수 있습니다.">
+<meta property="og:title" content="세력과 인물 · 스텔라 프런티어 2060"><meta property="og:description" content="네 세력과 무소속의 인물 41명. 표정을 바꿔 가며 살펴볼 수 있습니다."><meta property="og:image" content="https://stella-frontiers.github.io/img/desc/1.webp">
+<link rel="icon" href="img/sym/thumb/1.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="style.css?v=3"></head>
+<body>
+<nav class="nav" aria-label="주 메뉴">
+  <a class="brand" href="./"><img src="img/sym/thumb/1.webp" alt="" width="36" height="36">STELLA FRONTIER 2060</a>
+  <div class="links"><a href="./">홈</a><a href="faction.html" aria-current="page">세력과 인물</a><a href="hangar.html">함선·프레임</a><a href="map.html">성계 지도</a><a href="toon.html">웹툰</a></div>
+  <a class="cta" href="https://www.eden-chat.com/works/53517d76-24bd-4692-a7ce-bdccb9e48661" target="_blank" rel="noopener">에덴챗에서 시작</a>
+</nav>
+<main class="wrap">
+  <div class="page-head"><div class="eyebrow">FACTIONS · CHARACTERS</div><h1>세력과 인물</h1><p>세력을 고르고, 인물을 누르면 표정을 바꿔 가며 볼 수 있습니다.</p></div>
+  <div class="tabs" id="ftabs" role="group" aria-label="세력 선택" style="margin-top:14px"></div>
+  <div class="panel fac"><img id="fcover" alt="" width="1024" height="1536"><div class="info">
+    <div class="head"><img id="fsym" alt="" width="60" height="60"><div><h2 id="fname" style="font-size:26px;font-weight:900"></h2><span id="fval"></span></div></div>
+    <p id="fdesc"></p><div class="people big" id="people"></div></div></div>
+  <section class="sec" style="margin-top:56px"><div class="eyebrow">COMMON NPC</div><h2 style="font-size:24px">이 세력에서 만나는 사람들</h2><p class="lead">이름 없는 병사, 장교, 함장, 파일럿, 정비사, 민간인, 상인.</p><div class="people g" id="npcs"></div></section>
+  <footer class="foot"><div>스텔라 프런티어 2060 · 에덴챗 성인 이용자용 우주 샌드박스</div><div><a href="gallery.html">이미지 현황</a><a href="https://www.eden-chat.com/works/53517d76-24bd-4692-a7ce-bdccb9e48661" target="_blank" rel="noopener">에덴챗 작품 페이지</a></div></footer>
 </main>
+<dialog class="view" id="dlg" aria-labelledby="dname"><button class="x" type="button" id="dx" aria-label="닫기">×</button><img class="big" id="dimg" alt=""><div class="in"><div class="meta" id="dmeta"></div><h3 id="dname"></h3><p id="dtrait"></p><div class="tabs vars" id="dvars" role="group" aria-label="표정"></div></div></dialog>
 <script>
+var FAC={union:{n:'테라 유니온',v:'규정과 기록을 본다',d:'내행성의 질서와 정규 함대. 명령을 지키고 전공을 세우면 오르고, 한번 남은 기록은 지워지지 않습니다.',cover:4,sym:2},fed:{n:'외행성 자유연방',v:'사람과 의리를 본다',d:'독립을 지키는 민병과 에이스들. 동료를 구하고 콜로니를 지키면 오르고, 소문은 빠르게 퍼집니다.',cover:5,sym:4},helix:{n:'헬릭스 컨글로머릿',v:'손익을 본다',d:'기술과 계약으로 지배하는 거대 기업. 계약을 지키고 이익을 내면 오르고, 떨어진 평판은 돈으로 일부 되살 수 있습니다.',cover:6,sym:6},free:{n:'변경 자유항 연맹',v:'약속을 본다',d:'용병, 밀수꾼, 중개인의 항구. 의뢰를 끝내고 빚을 갚으면 오르고, 돈으로는 되살 수 없습니다.',cover:7,sym:8},none:{n:'무소속',v:'어느 깃발에도 속하지 않는다',d:'탈영병, 떠돌이, 기자, 기억을 잃은 사람. 어느 진영의 장부에도 이름이 없는 사람들입니다.',cover:8,sym:0}};
+var FKEYS=['union','fed','helix','free','none'];
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
 (async function(){
-  var F={union:['테라 유니온','내행성의 질서와 정규 함대.',2],fed:['외행성 자유연방','독립을 지키는 민병과 에이스들.',4],helix:['헬릭스 컨글로머릿','기술과 계약으로 지배하는 거대 기업.',6],free:['변경 자유항 연맹','용병, 밀수꾼, 중개인의 항구.',8],none:['무소속','어느 깃발에도 속하지 않은 사람들.',0]};
-  var keys=Object.keys(F), data;
-  try{ data=await (await fetch('characters.json')).json(); }catch(e){ document.getElementById('title').textContent='인물 목록을 불러오지 못했습니다.'; return; }
-  var cur=new URLSearchParams(location.search).get('f'); if(keys.indexOf(cur)<0) cur='union';
-  var chips=document.getElementById('chips');
-  function show(k){
-    cur=k; var f=F[k];
-    document.getElementById('title').textContent=f[0];
-    document.getElementById('desc').textContent=f[1];
-    var s=document.getElementById('sym'); if(f[2]){ s.src='img/sym/thumb/'+f[2]+'.webp'; s.hidden=false; } else s.hidden=true;
-    [].forEach.call(chips.children,function(b){ b.classList.toggle('on',b.dataset.k===k); });
-    var box=document.getElementById('people'); box.innerHTML='';
-    (data[k]||[]).forEach(function(p){
-      var a=document.createElement('a'); a.className='person'; a.href='img/'+p.code+'/1.webp?v=2';
-      var im=document.createElement('img'); im.src='thumbs/'+p.code+'.jpg?v=2'; im.alt=p.name;
-      var b=document.createElement('b'); b.textContent=p.name;
-      var t=document.createElement('p'); t.textContent=p.role;
-      a.appendChild(im); a.appendChild(b); a.appendChild(t); box.appendChild(a);
-    });
-    var nb=document.getElementById('npcs'); nb.innerHTML='';
-    var base=keys.indexOf(k)*14, R=['병사','장교','함장','파일럿','정비사','민간인','상인'];
-    for(var i=0;i<14;i++){ (function(n,label){
-      var a=document.createElement('a'); a.className='person'; a.href='img/npc/'+n+'.webp';
-      var im=document.createElement('img'); im.src='thumbs/npc/'+n+'.jpg'; im.alt=label; im.loading='lazy';
-      var b=document.createElement('b'); b.textContent=label; b.style.paddingBottom='10px';
-      a.appendChild(im); a.appendChild(b); nb.appendChild(a);
-    })(base+i+1, R[Math.floor(i/2)]); }
-    history.replaceState(null,'','?f='+k);
-    document.title=f[0]+' · 스텔라 프런티어 2060';
+  var data; try{ data=await (await fetch('characters.json')).json(); }catch(e){ document.getElementById('fname').textContent='인물 목록을 불러오지 못했습니다.'; return; }
+  var q=new URLSearchParams(location.search), cur=q.get('f'); if(FKEYS.indexOf(cur)<0) cur='union';
+  var tabs=document.getElementById('ftabs'), dlg=document.getElementById('dlg'), EX=['기본','미소','분노','슬픔','놀람'];
+  document.getElementById('dx').onclick=function(){dlg.close()};
+  dlg.addEventListener('click',function(e){if(e.target===dlg)dlg.close()});
+  function open(p,fk){
+    var img=document.getElementById('dimg'), vars=document.getElementById('dvars'); vars.textContent='';
+    function pick(n){ img.src='img/'+p.code+'/'+n+'.webp?v=2'; img.alt=p.name+' '+EX[n-1]; [].forEach.call(vars.children,function(b,i){b.setAttribute('aria-pressed',i===n-1?'true':'false')}); }
+    EX.forEach(function(t,i){var b=el('button','',t); b.type='button'; b.onclick=function(){pick(i+1)}; vars.appendChild(b)});
+    document.getElementById('dmeta').textContent=FAC[fk].n+' · '+p.role;
+    document.getElementById('dname').textContent=p.name; document.getElementById('dtrait').textContent=p.trait||'';
+    vars.hidden=false; pick(1); dlg.showModal();
   }
-  keys.forEach(function(k){ var b=document.createElement('button'); b.className='chip'; b.dataset.k=k; b.textContent=F[k][0]; b.onclick=function(){show(k)}; chips.appendChild(b); });
+  function openNpc(n,label){
+    var img=document.getElementById('dimg'); img.src='img/npc/'+n+'.webp'; img.alt=label;
+    document.getElementById('dmeta').textContent='공용 NPC'; document.getElementById('dname').textContent=label; document.getElementById('dtrait').textContent='';
+    document.getElementById('dvars').hidden=true; dlg.showModal();
+  }
+  function show(k){
+    cur=k; var f=FAC[k];
+    [].forEach.call(tabs.children,function(b){b.setAttribute('aria-pressed',b.dataset.k===k?'true':'false')});
+    var c=document.getElementById('fcover'); c.src='img/cover/'+f.cover+'.webp'; c.alt=f.n+' 표지';
+    var s=document.getElementById('fsym'); if(f.sym){s.src='img/sym/thumb/'+f.sym+'.webp';s.hidden=false}else s.hidden=true;
+    document.getElementById('fname').textContent=f.n; document.getElementById('fval').textContent=f.v; document.getElementById('fdesc').textContent=f.d;
+    var box=document.getElementById('people'); box.textContent='';
+    (data[k]||[]).forEach(function(p){
+      var a=el('button','person'); a.type='button'; a.onclick=function(){open(p,k)};
+      var im=el('img'); im.src='thumbs/'+p.code+'.jpg?v=2'; im.alt=p.name; im.loading='lazy'; im.width=480; im.height=320;
+      a.appendChild(im); a.appendChild(el('b','',p.name)); a.appendChild(el('span','',p.role)); box.appendChild(a);
+    });
+    var nb=document.getElementById('npcs'); nb.textContent='';
+    var base=FKEYS.indexOf(k)*14, R=['병사','장교','함장','파일럿','정비사','민간인','상인'];
+    for(var i=0;i<14;i++){ (function(n,label){
+      var a=el('button','person'); a.type='button'; a.onclick=function(){openNpc(n,label)};
+      var im=el('img'); im.src='thumbs/npc/'+n+'.jpg'; im.alt=label; im.loading='lazy'; im.width=480; im.height=320;
+      a.appendChild(im); a.appendChild(el('b','',label)); a.appendChild(el('span','',f.n)); nb.appendChild(a);
+    })(base+i+1, R[Math.floor(i/2)]+(i%2?' · 여':' · 남')); }
+    history.replaceState(null,'','?f='+k);
+    document.title=f.n+' · 스텔라 프런티어 2060';
+  }
+  FKEYS.forEach(function(k){var b=el('button','',FAC[k].n); b.type='button'; b.dataset.k=k; b.onclick=function(){show(k)}; tabs.appendChild(b)});
   show(cur);
+  var c=q.get('c'); if(c){ var p=(data[cur]||[]).filter(function(x){return x.code===c})[0]; if(p) open(p,cur); }
 })();
 </script>
 </body></html>

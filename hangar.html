@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>함선과 암드 프레임 · 스텔라 프런티어 2060</title>
+<meta name="description" content="함선 31척과 암드 프레임 30기 도감. 기본, 전투, 파손 등 다섯 장면을 볼 수 있습니다.">
+<meta property="og:title" content="함선과 암드 프레임 · 스텔라 프런티어 2060"><meta property="og:description" content="함선 31척과 암드 프레임 30기 도감. 기본, 전투, 파손 등 다섯 장면을 볼 수 있습니다."><meta property="og:image" content="https://stella-frontiers.github.io/img/desc/1.webp">
+<link rel="icon" href="img/sym/thumb/1.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="style.css?v=3"></head>
+<body>
+<nav class="nav" aria-label="주 메뉴">
+  <a class="brand" href="./"><img src="img/sym/thumb/1.webp" alt="" width="36" height="36">STELLA FRONTIER 2060</a>
+  <div class="links"><a href="./">홈</a><a href="faction.html">세력과 인물</a><a href="hangar.html" aria-current="page">함선·프레임</a><a href="map.html">성계 지도</a><a href="toon.html">웹툰</a></div>
+  <a class="cta" href="https://www.eden-chat.com/works/53517d76-24bd-4692-a7ce-bdccb9e48661" target="_blank" rel="noopener">에덴챗에서 시작</a>
+</nav>
+<main class="wrap">
+  <div class="page-head"><div class="eyebrow">HANGAR · SHIPS &amp; FRAMES</div><h1>함선과 암드 프레임</h1><p>진영마다 주력이 있고, 세상에 한 대뿐인 유저 전용이 있습니다. 눌러서 다섯 장면을 살펴보세요.</p></div>
+  <div class="tabs" id="ktabs" role="group" aria-label="종류" style="margin-top:14px"></div>
+  <div class="chips" id="ctabs" role="group" aria-label="등급과 유형"></div>
+  <p id="intro" style="font-size:15px;max-width:760px;min-height:3.2em"></p>
+  <div class="grid" id="grid"></div>
+  <footer class="foot"><div>스텔라 프런티어 2060 · 에덴챗 성인 이용자용 우주 샌드박스</div><div><a href="gallery.html">이미지 현황</a><a href="https://www.eden-chat.com/works/53517d76-24bd-4692-a7ce-bdccb9e48661" target="_blank" rel="noopener">에덴챗 작품 페이지</a></div></footer>
+</main>
+<dialog class="view" id="dlg" aria-labelledby="dname"><button class="x" type="button" id="dx" aria-label="닫기">×</button><img class="big w" id="dimg" alt=""><div class="in"><div class="meta" id="dmeta"></div><h3 id="dname"></h3><p id="ddesc"></p><div class="tabs vars" id="dvars" role="group" aria-label="장면"></div></div></dialog>
+<script>
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+(async function(){
+  var H; try{ H=await (await fetch('hangar.json')).json(); }catch(e){ document.getElementById('intro').textContent='목록을 불러오지 못했습니다.'; return; }
+  var KIND={ship:['함선',['기본','전투','파손','항행','정박']],frame:['암드 프레임',['기본','전투','파손','출격','정비']]};
+  var kind='ship', cls='전체', dlg=document.getElementById('dlg');
+  var kt=document.getElementById('ktabs'), ct=document.getElementById('ctabs'), grid=document.getElementById('grid');
+  document.getElementById('dx').onclick=function(){dlg.close()};
+  dlg.addEventListener('click',function(e){if(e.target===dlg)dlg.close()});
+  function open(u){
+    var img=document.getElementById('dimg'), vars=document.getElementById('dvars'), L=KIND[u.kind][1]; vars.textContent='';
+    img.className='big'+(u.kind==='ship'?' w':'');
+    function pick(n){ img.src='img/'+u.code+'/'+n+'.webp'; img.alt=u.name+' '+L[n-1]; [].forEach.call(vars.children,function(b,i){b.setAttribute('aria-pressed',i===n-1?'true':'false')}); }
+    L.forEach(function(t,i){var b=el('button','',t); b.type='button'; b.onclick=function(){pick(i+1)}; vars.appendChild(b)});
+    document.getElementById('dmeta').textContent=KIND[u.kind][0]+' · '+u.cls+' · '+u.owner;
+    document.getElementById('dname').textContent=u.name; document.getElementById('ddesc').textContent=u.desc;
+    pick(1); dlg.showModal();
+  }
+  function draw(){
+    [].forEach.call(kt.children,function(b){b.setAttribute('aria-pressed',b.dataset.k===kind?'true':'false')});
+    var list=H.units.filter(function(u){return u.kind===kind}), classes=['전체'];
+    list.forEach(function(u){if(classes.indexOf(u.cls)<0)classes.push(u.cls)});
+    if(classes.indexOf(cls)<0) cls='전체';
+    ct.textContent=''; classes.forEach(function(c){var b=el('button','chip'+(c===cls?' on':''),c); b.type='button'; b.setAttribute('aria-pressed',c===cls?'true':'false'); b.onclick=function(){cls=c;draw()}; ct.appendChild(b)});
+    document.getElementById('intro').textContent=cls==='전체'?(kind==='ship'?'초계함부터 전함까지 다섯 등급, 31척.':'범용형부터 전자전·지휘형까지 다섯 유형, 30기.'):(H.intro[cls]||'');
+    grid.textContent='';
+    list.filter(function(u){return cls==='전체'||u.cls===cls}).forEach(function(u){
+      var a=el('button','card'+(u.kind==='frame'?' p':'')); a.type='button'; a.onclick=function(){open(u)};
+      var im=el('img'); im.src='thumbs/u/'+u.code+'.jpg'; im.alt=u.name; im.loading='lazy';
+      var b=el('div','body'); b.appendChild(el('div','k'+(u.ok==='user'?' user':''),u.cls+' · '+u.owner)); b.appendChild(el('div','t',u.name)); b.appendChild(el('div','d',u.desc));
+      a.appendChild(im); a.appendChild(b); grid.appendChild(a);
+    });
+  }
+  ['ship','frame'].forEach(function(k){var b=el('button','',KIND[k][0]); b.type='button'; b.dataset.k=k; b.onclick=function(){kind=k;cls='전체';draw()}; kt.appendChild(b)});
+  var q=new URLSearchParams(location.search).get('u'), u0=q&&H.units.filter(function(u){return u.code===q})[0];
+  if(u0) kind=u0.kind;
+  draw(); if(u0) open(u0);
+})();
+</script>
+</body></html>

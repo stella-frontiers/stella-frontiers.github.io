@@ -3,8 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>스텔라 프런티어 3D 성계 지도</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap">
+<title>성계 지도 · 스텔라 프런티어 2060</title>
+<meta name="description" content="열두 항성계와 게이트 연결망을 돌려 보는 3D 성계 지도.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="icon" href="img/sym/thumb/1.webp">
+<link rel="stylesheet" href="style.css?v=3">
 <style>
 :root{
   /* 단일 테마(우주). 전체 화면 3D 캔버스 위에 머리글, 범례, 정보 시트를 얹는다 */
@@ -22,6 +25,12 @@ button{font:inherit;color:inherit}
 </style>
 </head>
 <body>
+<nav class="nav" aria-label="주 메뉴">
+  <a class="brand" href="./"><img src="img/sym/thumb/1.webp" alt="" width="36" height="36">STELLA FRONTIER 2060</a>
+  <div class="links"><a href="./">홈</a><a href="faction.html">세력과 인물</a><a href="hangar.html">함선·프레임</a><a href="map.html" aria-current="page">성계 지도</a><a href="toon.html">웹툰</a></div>
+  <a class="cta" href="https://www.eden-chat.com/works/53517d76-24bd-4692-a7ce-bdccb9e48661" target="_blank" rel="noopener">에덴챗에서 시작</a>
+</nav>
+
 
 <style>
 #app{position:relative;height:100%;display:flex;flex-direction:column}
@@ -46,8 +55,8 @@ header p{margin:2px 0 0;font-size:12px;color:var(--muted)}
     <div id="labels"></div>
     <header>
       <a class="home" href="./">← 첫 페이지</a>
-      <h1>STELLA FRONTIER 2060</h1>
-      <p>게이트 연결망 · 끌어서 돌리고, 별을 눌러 살펴보세요</p>
+      <h1>열두 항성계와 게이트</h1>
+      <p>끌어서 돌리고, 별을 눌러 살펴보세요</p>
       <div id="legend">
         <span><i style="background:var(--union)"></i>유니온</span>
         <span><i style="background:var(--fed)"></i>연방</span>
@@ -100,6 +109,38 @@ header p{margin:2px 0 0;font-size:12px;color:var(--muted)}
   </div>
 </div>
 
+<style id="sf-shell">
+:root{--bg:#060a14;--panel:#0c1426;--line:#1d2c4c;--text:#e4ecfb;--muted:#a9b8d6;--font-body:'Noto Sans KR',system-ui,sans-serif;--font-display:'Chakra Petch',var(--font-body)}
+html,body{height:100%}
+body{display:flex;flex-direction:column;overflow:hidden;font-size:15px;line-height:1.55}
+#app{flex:1 1 auto;min-height:0;height:auto}
+header{left:clamp(16px,4vw,56px);top:18px}
+header .home{display:none}
+header h1{font-family:var(--f-body);font-size:clamp(22px,3vw,32px);font-weight:900;letter-spacing:0}
+header p{font-size:14px;color:var(--soft)}
+#legend{font-size:13px;gap:6px 16px;margin-top:10px;color:var(--soft)}
+#legend i{width:11px;height:11px}
+.lbl{font-size:14px;padding:3px 10px;border-radius:4px}
+#sheet{background:var(--panel)}
+#chips{padding:12px 16px;gap:8px}
+#chips button{min-height:40px;padding:6px 14px;border-radius:4px;font-size:14px;font-weight:700;background:var(--bg2)}
+#chips button[aria-pressed="true"]{background:rgba(138,180,255,.14)}
+#detail{padding:16px 18px 24px}
+#detail h2{font-size:28px;font-weight:900}
+#detail .fac{display:block;padding:0;font-family:var(--f-mono);font-size:13px;margin:4px 0 8px}
+#detail .desc{font-size:15px;color:var(--soft)}
+#detail .gates{font-size:13px;color:var(--acc);margin:10px 0 14px}
+#detail .gates button{min-height:40px;padding:6px 14px;margin:6px 6px 0 0;border-radius:4px;font-size:14px;font-weight:700;background:var(--bg2);border-color:var(--acc)}
+#detail h3{font-size:16px;font-weight:700;color:var(--text);margin:18px 0 8px}
+.place{border-radius:6px;background:var(--bg2);margin:8px 0}
+.place>summary,.place>.solo{padding:12px 14px}
+.place .num{font-family:var(--f-mono);color:var(--acc)}
+.place .nm{font-weight:700;font-size:16px}
+.place .tg{color:var(--gold);font-size:13px}
+.place li{font-size:14px}
+.pimg img{border-radius:4px}
+@media (min-width:820px){#sheet{width:min(460px,40vw)}}
+</style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 const FAC={
