@@ -5,7 +5,7 @@
 <meta property="og:title" content="스텔라 프런티어 2060"><meta property="og:description" content="서기 2060년, 열두 항성계를 잇는 대우주시대의 우주 샌드박스. 암드 프레임과 함선, 네 세력 사이에서 당신의 자리를 정하세요."><meta property="og:image" content="https://stella-frontiers.github.io/img/desc/1.webp">
 <link rel="icon" href="img/sym/thumb/1.webp">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="style.css?v=4"></head>
+<link rel="stylesheet" href="style.css?v=5"></head>
 <body>
 <nav class="nav" aria-label="주 메뉴">
   <a class="brand" href="./"><img src="img/sym/thumb/1.webp" alt="" width="36" height="36">STELLA FRONTIER 2060</a>
@@ -80,7 +80,7 @@ function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null
     var f=FAC[k];
     [].forEach.call(tabs.children,function(b){b.setAttribute('aria-pressed',b.dataset.k===k?'true':'false')});
     var c=document.getElementById('fcover'); c.src='img/cover/'+f.cover+'.webp'; c.alt=f.n+' 표지';
-    var s=document.getElementById('fsym'); if(f.sym){s.src='img/sym/thumb/'+f.sym+'.webp';s.hidden=false}else s.hidden=true;
+    var s=document.getElementById('fsym'); if(f.sym){s.src='img/sym/thumb/'+f.sym+'.webp';s.hidden=false}else{s.hidden=true;s.removeAttribute('src')}
     document.getElementById('fname').textContent=f.n; document.getElementById('fval').textContent=f.v; document.getElementById('fdesc').textContent=f.d;
     document.getElementById('fmore').href='faction.html?f='+k;
     var box=document.getElementById('fpeople'); box.textContent='';

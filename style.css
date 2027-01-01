@@ -162,3 +162,6 @@ dialog.view .big{max-height:62vh}
 .tb-bar{position:relative;height:8px;background:#16224a;margin:2px 0 6px}.tb-bar i{position:absolute;top:0;height:8px;background:var(--union)}
 .feats{flex:999 1 380px;min-width:0;display:flex;flex-direction:column;gap:12px}
 .feat-i{padding:16px 18px}.feat-i h3{font-size:18px;font-weight:700}.feat-i p{margin:4px 0 0;font-size:15px}
+
+/* hidden 속성이 다른 display 지정에 밀리지 않게 */
+[hidden]{display:none!important}
