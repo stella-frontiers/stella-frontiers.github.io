@@ -63,6 +63,7 @@ header p{margin:2px 0 0;font-size:12px;color:var(--muted)}
         <span><i style="background:var(--helix)"></i>헬릭스</span>
         <span><i style="background:var(--free)"></i>자유항</span>
         <span><i style="background:var(--wild)"></i>미개척</span>
+        <span><i class="gk"></i>게이트</span>
         <span><i class="dash"></i>분쟁 항로</span>
       </div>
     </header>
@@ -139,6 +140,9 @@ header p{font-size:14px;color:var(--soft)}
 .place .tg{color:var(--gold);font-size:13px}
 .place li{font-size:14px}
 .pimg img{border-radius:4px}
+#detail .fac img.fsym{flex:none;display:inline-block;width:20px;height:20px;max-width:none;aspect-ratio:auto;object-fit:contain;border-radius:50%;vertical-align:-4px;margin-right:6px}
+.plbl.gate{color:#cfe0ff;font-size:12px;font-weight:700;transform:translate(15px,-50%)}
+#legend .gk{display:inline-block;width:9px;height:9px;margin-right:6px;border:1.5px solid #cfe0ff;border-radius:0;background:transparent;transform:rotate(45deg)}
 @media (min-width:820px){#sheet{width:min(460px,40vw)}}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -226,6 +230,9 @@ const SYSTEMS=[
 
 // [a, b, 분쟁 항로 여부]
 const LINKS=[['sol','centauri'],['centauri','tauceti'],['centauri','eridani'],['sol','barnard'],['barnard','wolf'],['eridani','wolf',1],['sol','sirius'],['sirius','procyon'],['barnard','ross'],['sirius','luyten'],['luyten','ross'],['ross','gliese'],['gliese','void'],['luyten','void']];
+
+// 성계별로 어느 장소가 어느 성계로 가는 게이트인지. 없는 쪽은 이름 없는 게이트를 바깥 궤도에 둔다.
+const GATES={sol:{centauri:'솔 게이트',barnard:'목성 게이트',sirius:'토성 게이트'},centauri:{sol:'트라이게이트',tauceti:'트라이게이트',eridani:'트라이게이트'},eridani:{wolf:'아이언 게이트'},barnard:{sol:'바너드 체크포인트',wolf:'바너드 체크포인트',ross:'바너드 체크포인트'},wolf:{eridani:'레드 게이트'}};
 
 const byId={}; SYSTEMS.forEach(s=>byId[s.id]=s);
 const $=id=>document.getElementById(id);
@@ -332,8 +339,9 @@ function init3D(){
       const dot=new THREE.Mesh(new THREE.SphereGeometry(0.22,12,8),new THREE.MeshBasicMaterial({color:0xffffff}));
       dot.position.set(Math.cos(a)*rad,0,Math.sin(a)*rad); grp.add(dot);
       const el=document.createElement('div'); el.className='plbl'; el.textContent=z.n; el.style.display='none'; labels.appendChild(el);
-      s.dots.push({dot,el});
+      s.dots.push({dot,el,rad,name:z.n,to:[]});
     });
+    s.rim=2.8+s.z.length*step;
     scene.add(grp); s.grp=grp;
 
     const lb=document.createElement('button'); lb.type='button'; lb.className='lbl'; lb.textContent=s.name; lb.style.color=FAC[s.f].c;
@@ -341,13 +349,47 @@ function init3D(){
     labels.appendChild(lb); s.lbl=lb;
   });
 
+  // 게이트: 각 연결의 양 끝을 그 성계의 게이트 위치에 둔다
+  const gateGeo=new THREE.OctahedronGeometry(0.42,0);
+  function gateOf(s,o){
+    const nm=(GATES[s.id]||{})[o.id];
+    let d=nm?s.dots.find(x=>x.name===nm):null;
+    // 목적지 쪽을 바라보는 각도(성계 궤도면 기준)
+    const loc=o.v.clone().sub(s.v).applyQuaternion(s.grp.quaternion.clone().invert());
+    const ang=Math.atan2(loc.z,loc.x);
+    if(d){
+      const single=Object.values(GATES[s.id]).filter(x=>x===nm).length===1;
+      if(single) d.dot.position.set(Math.cos(ang)*d.rad,0,Math.sin(ang)*d.rad);
+    }else{
+      const dot=new THREE.Mesh(new THREE.SphereGeometry(0.22,12,8),new THREE.MeshBasicMaterial({color:0xffffff}));
+      dot.position.set(Math.cos(ang)*s.rim,0,Math.sin(ang)*s.rim); s.grp.add(dot);
+      const el=document.createElement('div'); el.className='plbl'; el.style.display='none'; labels.appendChild(el);
+      d={dot,el,rad:s.rim,name:'게이트',to:[]}; s.dots.push(d);
+    }
+    d.to.push(o.name);
+    return d;
+  }
+  const marked=new Set();
+  function gatePos(s,d){
+    s.grp.updateMatrixWorld(true);
+    const p=new THREE.Vector3(); d.dot.getWorldPosition(p);
+    if(!marked.has(d)){
+      marked.add(d);
+      const m=new THREE.Mesh(gateGeo,new THREE.MeshBasicMaterial({color:0xcfe0ff,wireframe:true}));
+      m.position.copy(p); scene.add(m);
+    }
+    return p;
+  }
   LINKS.forEach(l=>{
-    const g=new THREE.BufferGeometry().setFromPoints([byId[l[0]].v,byId[l[1]].v]);
+    const a=byId[l[0]], b=byId[l[1]];
+    const da=gateOf(a,b), db=gateOf(b,a);
+    const g=new THREE.BufferGeometry().setFromPoints([gatePos(a,da),gatePos(b,db)]);
     let line;
     if(l[2]){ line=new THREE.Line(g,new THREE.LineDashedMaterial({color:0xff5c7a,dashSize:1.4,gapSize:1})); line.computeLineDistances(); }
     else line=new THREE.Line(g,new THREE.LineBasicMaterial({color:0x5b6aa8,transparent:true,opacity:.75}));
     scene.add(line);
   });
+  SYSTEMS.forEach(s=>s.dots.forEach(d=>{ if(d.to.length){ d.el.textContent=d.name+' → '+d.to.join(' · '); d.el.classList.add('gate'); } }));
 
   // 카메라 궤도 조작
   const HOME=new THREE.Vector3(0,0,7), HOME_R=100;
