@@ -1,11 +1,11 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>세력과 인물 · 스텔라 프런티어 2060</title>
-<meta name="description" content="네 세력과 무소속의 인물 41명. 표정을 바꿔 가며 살펴볼 수 있습니다.">
-<meta property="og:title" content="세력과 인물 · 스텔라 프런티어 2060"><meta property="og:description" content="네 세력과 무소속의 인물 41명. 표정을 바꿔 가며 살펴볼 수 있습니다."><meta property="og:image" content="https://stella-frontiers.github.io/img/desc/1.webp">
+<meta name="description" content="네 세력과 무소속의 인물 41명. 표정과 행동을 바꿔 가며 살펴볼 수 있습니다.">
+<meta property="og:title" content="세력과 인물 · 스텔라 프런티어 2060"><meta property="og:description" content="네 세력과 무소속의 인물 41명. 표정과 행동을 바꿔 가며 살펴볼 수 있습니다."><meta property="og:image" content="https://stella-frontiers.github.io/img/desc/1.webp">
 <link rel="icon" href="img/sym/thumb/1.webp">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="style.css?v=5"></head>
+<link rel="stylesheet" href="style.css?v=6"></head>
 <body>
 <nav class="nav" aria-label="주 메뉴">
   <a class="brand" href="./"><img src="img/sym/thumb/1.webp" alt="" width="36" height="36">STELLA FRONTIER 2060</a>
@@ -32,10 +32,12 @@ function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null
   var tabs=document.getElementById('ftabs'), dlg=document.getElementById('dlg'), EX=['기본','미소','분노','슬픔','놀람'];
   document.getElementById('dx').onclick=function(){dlg.close()};
   dlg.addEventListener('click',function(e){if(e.target===dlg)dlg.close()});
+  var ACT=["식사", "음료를 마시며 쉼", "잠듦", "단말기를 읽음", "별을 바라봄", "복도를 걸어옴", "뒤돌아보며 달림", "뒷모습으로 떠남", "무중력에서 떠다님", "앉아서 경청", "악수를 청함", "건배", "통신기로 통화", "따짐", "손 흔들어 작별", "크게 웃음", "눈물을 닦음", "턱을 괴고 생각", "뒷머리를 긁음", "권총을 겨눔", "부상당해 기댐", "항복", "지쳐 주저앉음", "섬광에 얼굴을 가림", "헬멧 착용", "포옹 (남)", "포옹 (여)", "입맞춤 (남)", "입맞춤 (여)", "어깨에 기댐 (남)", "어깨에 기댐 (여)", "부끄러워함", "손을 잡음"];
   function open(p,fk){
     var img=document.getElementById('dimg'), vars=document.getElementById('dvars'); vars.textContent='';
-    function pick(n){ img.src='img/'+p.code+'/'+n+'.webp?v=2'; img.alt=p.name+' '+EX[n-1]; [].forEach.call(vars.children,function(b,i){b.setAttribute('aria-pressed',i===n-1?'true':'false')}); }
+    function pick(n){ img.src='img/'+p.code+'/'+n+'.webp?v=2'; var bs=vars.querySelectorAll('button'); img.alt=p.name+' '+bs[n-1].textContent; [].forEach.call(bs,function(b,i){b.setAttribute('aria-pressed',i===n-1?'true':'false')}); }
     EX.forEach(function(t,i){var b=el('button','',t); b.type='button'; b.onclick=function(){pick(i+1)}; vars.appendChild(b)});
+    if(p.acts){ var hd=el('span','sep','행동'); vars.appendChild(hd); p.acts.concat(ACT).forEach(function(t,i){var b=el('button','sm',t); b.type='button'; b.onclick=function(){pick(i+6)}; vars.appendChild(b)}); }
     document.getElementById('dmeta').textContent=FAC[fk].n+' · '+p.role;
     document.getElementById('dname').textContent=p.name; document.getElementById('dtrait').textContent=p.trait||'';
     vars.hidden=false; pick(1); dlg.showModal();

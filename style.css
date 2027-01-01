@@ -165,3 +165,6 @@ dialog.view .big{max-height:62vh}
 
 /* hidden 속성이 다른 display 지정에 밀리지 않게 */
 [hidden]{display:none!important}
+
+dialog.view .vars .sep{flex:1 0 100%;margin-top:6px;font-family:var(--f-mono);font-size:12px;letter-spacing:.14em;color:var(--acc)}
+dialog.view .vars .sm{min-height:36px;padding:4px 10px;font-size:13px;font-weight:500}
